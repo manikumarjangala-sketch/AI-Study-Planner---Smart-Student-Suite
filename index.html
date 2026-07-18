@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Planner - Smart Student Suite</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dark-theme">
+    <!-- Gradient Background Highlights -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-brain-circuit logo-icon"></i>
+                    <span>Study<span class="highlight">AI</span></span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="timetable">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Smart Timetable</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="planner">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Subject Planner</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="pomodoro">
+                    <i class="fa-solid fa-stopwatch"></i>
+                    <span>Pomodoro Timer</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="ai-coach">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Study Coach</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="analytics">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+
+            <!-- Gamification Profile Panel -->
+            <div class="profile-panel">
+                <div class="profile-avatar">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="profile-info">
+                    <h4 class="profile-name">Scholar Mode</h4>
+                    <p class="profile-level">Level <span id="user-level">1</span></p>
+                </div>
+                <div class="xp-bar-container">
+                    <div class="xp-bar" id="xp-progress" style="width: 20%;"></div>
+                </div>
+                <div class="xp-text"><span id="user-xp">20</span> / <span id="next-level-xp">100</span> XP</div>
+            </div>
+        </aside>
+
+        <!-- Mobile Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- App Header -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="icon-btn sidebar-toggle" id="btn-sidebar-toggle" title="Toggle Menu"
+                        aria-label="Toggle navigation">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 class="page-title" id="current-view-title">Dashboard Overview</h1>
+                </div>
+                <div class="header-actions">
+                    <!-- Daily Streak -->
+                    <div class="header-stat streak-badge" title="Daily Study Streak">
+                        <i class="fa-solid fa-fire"></i>
+                        <span id="streak-count">3</span> Day Streak
+                    </div>
+
+                    <!-- Notification Toggle Button -->
+                    <button class="icon-btn" id="btn-notifications" title="Toggle System Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                    </button>
+
+                    <!-- Dark/Light Mode Toggle -->
+                    <button class="icon-btn" id="btn-theme-toggle" title="Switch Theme Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Notification Toast Container -->
+            <div id="toast-container"></div>
+
+            <!-- Tab Content Views -->
+            <div class="view-viewport">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section class="tab-view active" id="view-dashboard">
+                    <!-- Grid Metric Cards -->
+                    <div class="metrics-grid">
+                        <div class="metric-card card-glow">
+                            <div class="card-icon blue"><i class="fa-solid fa-clock"></i></div>
+                            <div class="card-data">
+                                <h3>Total Focus Time</h3>
+                                <p class="metric-value" id="stat-total-focus">2.5 hrs</p>
+                            </div>
+                        </div>
+                        <div class="metric-card card-glow">
+                            <div class="card-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                            <div class="card-data">
+                                <h3>Tasks Completed</h3>
+                                <p class="metric-value" id="stat-tasks-done">4 / 7</p>
+                            </div>
+                        </div>
+                        <div class="metric-card card-glow">
+                            <div class="card-icon purple"><i class="fa-solid fa-brain"></i></div>
+                            <div class="card-data">
+                                <h3>Productivity Score</h3>
+                                <p class="metric-value" id="stat-productivity">85%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Split Panel Layout -->
+                    <div class="dashboard-split">
+                        <!-- Left Panel: Focus / Ongoing Task Info -->
+                        <div class="split-col main-panel card-glow">
+                            <div class="panel-header">
+                                <h2><i class="fa-solid fa-bullseye font-gradient"></i> Current Focus & Fast Actions</h2>
+                            </div>
+                            <div class="quick-timer-widget">
+                                <div class="widget-timer-display">
+                                    <div class="timer-mini-circle">
+                                        <span id="mini-timer-time">25:00</span>
+                                    </div>
+                                    <div class="timer-controls-mini">
+                                        <h4>Pomodoro Mini-Controller</h4>
+                                        <p id="mini-timer-status">Ready to Focus</p>
+                                        <div class="mini-btn-group">
+                                            <button id="mini-timer-start" class="btn btn-primary btn-sm"><i
+                                                    class="fa-solid fa-play"></i> Start</button>
+                                            <button id="mini-timer-pause" class="btn btn-secondary btn-sm d-none"><i
+                                                    class="fa-solid fa-pause"></i> Pause</button>
+                                            <button id="mini-timer-skip" class="btn btn-outline btn-sm"><i
+                                                    class="fa-solid fa-forward"></i> Skip</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="divider">
+
+                            <div class="upcoming-classes-widget">
+                                <h3>Today's Timetable Preview</h3>
+                                <div class="timetable-preview-list" id="today-preview-list">
+                                    <!-- Populated dynamically -->
+                                    <div class="empty-state">
+                                        <p>No study slots scheduled for today.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: AI Insights Overview -->
+                        <div class="split-col side-panel card-glow">
+                            <div class="panel-header">
+                                <h2><i class="fa-solid fa-wand-magic-sparkles font-gradient"></i> Quick AI Suggestions
+                                </h2>
+                                <button class="btn btn-text btn-sm" id="btn-refresh-suggestions">
+                                    <i class="fa-solid fa-arrows-rotate"></i>
+                                </button>
+                            </div>
+                            <div class="ai-suggestions-content" id="ai-quick-suggestions">
+                                <!-- Suggested tips injected dynamically -->
+                                <div class="suggestion-item">
+                                    <div class="suggest-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                                    <div class="suggest-text">
+                                        <h5>Optimize Math Study</h5>
+                                        <p>You have 3 'Hard' tasks in Mathematics. AI recommends placing Mathematics
+                                            early in the morning when your focus score is highest (typically 9 AM).</p>
+                                    </div>
+                                </div>
+                                <div class="suggestion-item">
+                                    <div class="suggest-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                                    <div class="suggest-text">
+                                        <h5>Pomodoro Technique</h5>
+                                        <p>Try the 50/10 rule (50 mins study, 10 mins break) for complex Programming
+                                            subjects to prevent cognitive load.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ai-widget-footer">
+                                <button class="btn btn-accent btn-block" id="btn-go-to-coach">
+                                    <i class="fa-solid fa-comment-dots"></i> Talk to AI Coach
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. SMART TIMETABLE VIEW -->
+                <section class="tab-view" id="view-timetable">
+                    <div class="timetable-actions-bar card-glow">
+                        <div class="action-left">
+                            <button class="btn btn-primary" id="btn-ai-schedule">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> 🤖 AI Auto-Schedule Tasks
+                            </button>
+                            <button class="btn btn-outline" id="btn-clear-timetable">
+                                <i class="fa-solid fa-trash-can"></i> Clear Timetable
+                            </button>
+                        </div>
+                        <div class="action-right">
+                            <button class="btn btn-accent" id="btn-add-schedule-modal">
+                                <i class="fa-solid fa-plus"></i> Add Slot Manually
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="timetable-container card-glow">
+                        <!-- Days Header -->
+                        <div class="timetable-grid">
+                            <div class="time-col-header">Time</div>
+                            <div class="day-col-header">Monday</div>
+                            <div class="day-col-header">Tuesday</div>
+                            <div class="day-col-header">Wednesday</div>
+                            <div class="day-col-header">Thursday</div>
+                            <div class="day-col-header">Friday</div>
+                            <div class="day-col-header">Saturday</div>
+                            <div class="day-col-header">Sunday</div>
+
+                            <!-- Calendar Grid Body (Populated dynamically via JS) -->
+                            <div class="timetable-body-wrapper" id="timetable-slots-grid"
+                                style="grid-column: span 8; display: grid; grid-template-columns: repeat(8, 1fr);">
+                                <!-- Standard grid slots injected here by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. SUBJECT-WISE PLANNER VIEW -->
+                <section class="tab-view" id="view-planner">
+                    <div class="planner-split">
+                        <!-- Subjects Directory -->
+                        <div class="planner-subjects card-glow">
+                            <div class="panel-header-btn">
+                                <h2>📚 Subjects</h2>
+                                <button class="btn btn-primary btn-sm" id="btn-add-subject">
+                                    <i class="fa-solid fa-plus"></i> Add Subject
+                                </button>
+                            </div>
+
+                            <div class="subject-form-inline d-none" id="subject-form">
+                                <input type="text" id="input-subject-name" placeholder="Subject Name..." maxlength="20">
+                                <div class="color-picker-group">
+                                    <span class="color-dot active" style="background-color: #3b82f6;"
+                                        data-color="#3b82f6"></span>
+                                    <span class="color-dot" style="background-color: #10b981;"
+                                        data-color="#10b981"></span>
+                                    <span class="color-dot" style="background-color: #8b5cf6;"
+                                        data-color="#8b5cf6"></span>
+                                    <span class="color-dot" style="background-color: #ec4899;"
+                                        data-color="#ec4899"></span>
+                                    <span class="color-dot" style="background-color: #f59e0b;"
+                                        data-color="#f59e0b"></span>
+                                    <span class="color-dot" style="background-color: #ef4444;"
+                                        data-color="#ef4444"></span>
+                                </div>
+                                <div class="form-btn-group">
+                                    <button class="btn btn-success btn-xs" id="btn-save-subject">Save</button>
+                                    <button class="btn btn-outline btn-xs" id="btn-cancel-subject">Cancel</button>
+                                </div>
+                            </div>
+
+                            <div class="subjects-list" id="subjects-list-container">
+                                <!-- Populated dynamically -->
+                                <div class="subject-item-btn active" data-subject-id="all">
+                                    <span class="subject-color-marker" style="background-color: #a8a8a8;"></span>
+                                    <span class="subject-title">All Subjects</span>
+                                    <span class="subject-count" id="count-all-tasks">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tasks Panel -->
+                        <div class="planner-tasks card-glow">
+                            <div class="panel-header-btn">
+                                <h2 id="planner-tasks-title">Tasks - All Subjects</h2>
+                                <button class="btn btn-accent btn-sm" id="btn-add-task">
+                                    <i class="fa-solid fa-plus"></i> Add Task
+                                </button>
+                            </div>
+
+                            <!-- New Task Form Modal/Inline -->
+                            <div class="task-form-container d-none" id="task-form-panel">
+                                <div class="task-form-grid">
+                                    <div class="form-field full-width">
+                                        <label for="task-title">Task Title</label>
+                                        <input type="text" id="task-title"
+                                            placeholder="What study goal needs to be done?">
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="task-subject">Subject</label>
+                                        <select id="task-subject">
+                                            <!-- Dynamic options -->
+                                        </select>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="task-difficulty">Difficulty</label>
+                                        <select id="task-difficulty">
+                                            <option value="easy">🟢 Easy</option>
+                                            <option value="medium">🟡 Medium</option>
+                                            <option value="hard">🔴 Hard</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="task-priority">Priority</label>
+                                        <select id="task-priority">
+                                            <option value="low">Low</option>
+                                            <option value="medium" selected>Medium</option>
+                                            <option value="high">High</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="task-duration">Est. Duration (mins)</label>
+                                        <input type="number" id="task-duration" value="45" min="5" max="300">
+                                    </div>
+                                    <div class="form-buttons full-width">
+                                        <button class="btn btn-success" id="btn-save-task">Save Task</button>
+                                        <button class="btn btn-outline" id="btn-cancel-task">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tasks Filter Tabs -->
+                            <div class="task-filters">
+                                <button class="filter-tab active" data-filter="all">All</button>
+                                <button class="filter-tab" data-filter="pending">Pending</button>
+                                <button class="filter-tab" data-filter="completed">Completed</button>
+                            </div>
+
+                            <!-- Dynamic Task List -->
+                            <div class="task-list-wrapper" id="tasks-list-container">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. POMODORO TIMER VIEW -->
+                <section class="tab-view" id="view-pomodoro">
+                    <div class="pomodoro-grid">
+                        <!-- Timer Main Dashboard -->
+                        <div class="pomodoro-timer-card card-glow">
+                            <!-- Circular Timer Progress -->
+                            <div class="timer-circle-container">
+                                <svg class="timer-svg" viewBox="0 0 200 200">
+                                    <circle class="timer-track" cx="100" cy="100" r="90"></circle>
+                                    <circle class="timer-progress" id="timer-progress-ring" cx="100" cy="100" r="90"
+                                        stroke-dasharray="565.48" stroke-dashoffset="0"></circle>
+                                </svg>
+                                <div class="timer-circle-details">
+                                    <div class="timer-time" id="timer-display-main">25:00</div>
+                                    <div class="timer-mode" id="timer-mode-label">POMODORO FOCUS</div>
+                                </div>
+                            </div>
+
+                            <!-- Mode Selector Buttons -->
+                            <div class="timer-modes-bar">
+                                <button class="btn-mode active" data-mode="pomodoro">Pomodoro</button>
+                                <button class="btn-mode" data-mode="short">Short Break</button>
+                                <button class="btn-mode" data-mode="long">Long Break</button>
+                            </div>
+
+                            <!-- Main Control Row -->
+                            <div class="timer-controls-row">
+                                <button class="btn btn-primary btn-lg" id="btn-timer-start"><i
+                                        class="fa-solid fa-play"></i> Start</button>
+                                <button class="btn btn-secondary btn-lg d-none" id="btn-timer-pause"><i
+                                        class="fa-solid fa-pause"></i> Pause</button>
+                                <button class="btn btn-outline btn-lg" id="btn-timer-reset"><i
+                                        class="fa-solid fa-arrow-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+
+                        <!-- Timer Settings & Ambient Sound Controls -->
+                        <div class="pomodoro-settings card-glow">
+                            <div class="panel-header">
+                                <h2><i class="fa-solid fa-sliders"></i> Focus Settings</h2>
+                            </div>
+
+                            <!-- Timer Lengths -->
+                            <div class="settings-inputs-grid">
+                                <div class="form-field">
+                                    <label>Focus (Mins)</label>
+                                    <input type="number" id="setting-pomo" value="25" min="1" max="180">
+                                </div>
+                                <div class="form-field">
+                                    <label>Short Break (Mins)</label>
+                                    <input type="number" id="setting-short" value="5" min="1" max="60">
+                                </div>
+                                <div class="form-field">
+                                    <label>Long Break (Mins)</label>
+                                    <input type="number" id="setting-long" value="15" min="1" max="120">
+                                </div>
+                            </div>
+                            <button class="btn btn-success btn-block" id="btn-apply-timer-settings">Update
+                                Settings</button>
+
+                            <hr class="divider">
+
+                            <!-- Ambient Audio Driver -->
+                            <div class="sound-control-panel">
+                                <h3><i class="fa-solid fa-volume-high"></i> Background Atmosphere</h3>
+                                <div class="sound-select-wrapper">
+                                    <select id="select-ambient-sound">
+                                        <option value="none">🔇 None</option>
+                                        <option value="lofi">🎵 Lofi Study Beats (Synth)</option>
+                                        <option value="rain">🌧️ Cozy Rain Sounds</option>
+                                        <option value="waves">🌊 Gentle Ocean Waves</option>
+                                        <option value="white">⚪ White Noise</option>
+                                    </select>
+                                    <button class="btn btn-outline" id="btn-toggle-sound"
+                                        title="Mute/Unmute Background Audio">
+                                        <i class="fa-solid fa-volume-xmark" id="sound-indicator"></i>
+                                    </button>
+                                </div>
+                                <div class="volume-slider-group">
+                                    <label for="ambient-volume">Ambient Volume</label>
+                                    <input type="range" id="ambient-volume" min="0" max="1" step="0.05" value="0.5">
+                                </div>
+                            </div>
+
+                            <hr class="divider">
+
+                            <!-- Link Task for Focus Session -->
+                            <div class="focus-task-select">
+                                <h3><i class="fa-solid fa-link"></i> Link Focus Subject/Task</h3>
+                                <select id="select-focus-task">
+                                    <option value="">General Focus / No Task</option>
+                                    <!-- Injected options -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. AI STUDY COACH & CHATBOT VIEW -->
+                <section class="tab-view" id="view-ai-coach">
+                    <div class="coach-container">
+                        <!-- AI Coach Sidebar Tips -->
+                        <div class="coach-insights card-glow">
+                            <div class="panel-header">
+                                <h2><i class="fa-solid fa-robot font-gradient"></i> AI Smart Insights</h2>
+                            </div>
+                            <div class="coach-insights-list" id="ai-coach-recommendations-list">
+                                <!-- Dynamically updated based on tasks/timetable -->
+                                <div class="insight-bullet">
+                                    <h4>Math Difficulty Alert</h4>
+                                    <p>You have designated Calculus as 'Hard'. Try the Feynman Technique: read for 25
+                                        mins, then write a summary in simple terms as if teaching a child.</p>
+                                </div>
+                                <div class="insight-bullet">
+                                    <h4>Focus Window Suggestion</h4>
+                                    <p>Your analytics show peak completion rates on Tuesday afternoons. Put your
+                                        high-difficulty subjects then!</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chatbot Box -->
+                        <div class="coach-chatbox card-glow">
+                            <div class="chat-header">
+                                <div class="bot-profile">
+                                    <i class="fa-solid fa-robot chatbot-avatar"></i>
+                                    <div class="bot-status-details">
+                                        <h3>StudyAI Coach</h3>
+                                        <span>Online • AI Study Strategist</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline btn-sm" id="btn-clear-chat">
+                                    <i class="fa-solid fa-trash-can"></i> Clear History
+                                </button>
+                            </div>
+
+                            <!-- Chat Messages Window -->
+                            <div class="chat-messages-window" id="chat-messages-container">
+                                <div class="chat-bubble bot">
+                                    <div class="bubble-text">
+                                        Hi! I'm your **StudyAI Coach**. I analyze your current tasks, subjects, and
+                                        study schedule to optimize your productivity.
+
+                                        Here are some things you can ask me:
+                                        * *"How should I organize my study sessions for my exam?"*
+                                        * *"Suggest a study schedule for my current tasks."*
+                                        * *"What is the Pomodoro Technique and how do I apply it?"*
+                                        * *"Help me tackle my hardest subjects."*
+                                    </div>
+                                    <span class="bubble-time">Just now</span>
+                                </div>
+                            </div>
+
+                            <!-- Chat Input Bar -->
+                            <div class="chat-input-bar">
+                                <input type="text" id="input-chat-message"
+                                    placeholder="Ask StudyAI for study tips, scheduling advice..." autocomplete="off">
+                                <button class="btn btn-primary" id="btn-send-message">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. ANALYTICS & REPORTS VIEW -->
+                <section class="tab-view" id="view-analytics">
+                    <div class="analytics-actions card-glow">
+                        <div class="action-left">
+                            <h2>📊 Performance Reports</h2>
+                            <p>Overview of study habits, subject time distributions, and milestones.</p>
+                        </div>
+                        <div class="action-right">
+                            <button class="btn btn-primary" id="btn-export-report">
+                                <i class="fa-solid fa-file-pdf"></i> Generate Weekly Report Summary
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="charts-row">
+                        <!-- Subject Hours Doughnut -->
+                        <div class="chart-container-card card-glow">
+                            <h3><i class="fa-solid fa-chart-pie font-gradient"></i> Study Time by Subject (Hours)</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-subject-hours"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Focus Progress Bar Chart -->
+                        <div class="chart-container-card card-glow">
+                            <h3><i class="fa-solid fa-chart-column font-gradient"></i> Daily Study Duration (Minutes)
+                            </h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-daily-duration"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-row">
+                        <!-- Task Completion Trend Line -->
+                        <div class="chart-container-card card-glow full-width">
+                            <h3><i class="fa-solid fa-chart-line font-gradient"></i> Weekly Task Completion Trends</h3>
+                            <div class="chart-wrapper-large">
+                                <canvas id="chart-completion-trend"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Achievements Block -->
+                    <div class="achievements-section card-glow">
+                        <div class="panel-header">
+                            <h2>🏆 Earned Milestones & Achievements</h2>
+                        </div>
+                        <div class="achievements-grid" id="achievements-container">
+                            <div class="achievement-badge locked" id="badge-streak">
+                                <div class="badge-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                                <h4>Study Streak Master</h4>
+                                <p>Study 5 days in a row</p>
+                            </div>
+                            <div class="achievement-badge locked" id="badge-focused">
+                                <div class="badge-icon"><i class="fa-solid fa-hourglass-start"></i></div>
+                                <h4>Deep Focus</h4>
+                                <p>Complete 4 Pomodoro focus intervals</p>
+                            </div>
+                            <div class="achievement-badge locked" id="badge-overachiever">
+                                <div class="badge-icon"><i class="fa-solid fa-award"></i></div>
+                                <h4>Task Destroyer</h4>
+                                <p>Complete 10 tasks in total</p>
+                            </div>
+                            <div class="achievement-badge locked" id="badge-ai-user">
+                                <div class="badge-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                <h4>Synergy AI</h4>
+                                <p>Auto-generate study timetable</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Manual Timetable Slot Modal -->
+    <div class="modal-overlay d-none" id="schedule-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Study Slot Manually</h3>
+                <button class="modal-close" id="btn-close-schedule-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-field">
+                    <label for="slot-subject">Subject</label>
+                    <select id="slot-subject">
+                        <!-- Populated dynamic -->
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="slot-day">Day of Week</label>
+                    <select id="slot-day">
+                        <option value="monday">Monday</option>
+                        <option value="tuesday">Tuesday</option>
+                        <option value="wednesday">Wednesday</option>
+                        <option value="thursday">Thursday</option>
+                        <option value="friday">Friday</option>
+                        <option value="saturday">Saturday</option>
+                        <option value="sunday">Sunday</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="slot-time">Start Time</label>
+                    <select id="slot-time">
+                        <option value="08:00">08:00 AM</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="13:00">01:00 PM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                        <option value="17:00">05:00 PM</option>
+                        <option value="18:00">06:00 PM</option>
+                        <option value="19:00">07:00 PM</option>
+                        <option value="20:00">08:00 PM</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="slot-duration">Duration</label>
+                    <select id="slot-duration">
+                        <option value="1">1 Hour</option>
+                        <option value="2">2 Hours</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btn-cancel-schedule-modal">Cancel</button>
+                <button class="btn btn-success" id="btn-save-schedule-modal">Add Slot</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Web Audio Synthesizer (fallback lofi audio loops / synth sound effects) -->
+    <script src="main.js"></script>
+</body>
+
+</html>
